@@ -1,7 +1,7 @@
 class RoamgateBin < Formula
   desc "Web and PWA client for Herdr"
   homepage "https://roamgate.dev/"
-  version "0.8.14"
+  version "0.8.15"
   license "MIT"
 
   depends_on :macos
