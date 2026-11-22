@@ -20,6 +20,11 @@ cask "clashx-meta" do
 
   app "ClashX Meta.app"
 
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "ClashX Meta.app"], base: :appdir,
+        must_succeed: false, print_stderr: false
+  end
+
   uninstall launchctl: "com.metacubex.ClashX.ProxyConfigHelper",
             quit:      "com.metacubex.ClashX",
             delete:    [
