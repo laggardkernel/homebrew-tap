@@ -4,7 +4,7 @@ class NavidromeBin < Formula
   # Check build dependency versions requirement before bumping up the version:
   # - https://github.com/navidrome/navidrome/blob/master/go.mod
   # - https://github.com/navidrome/navidrome/blob/master/.nvmrc
-  version "0.64.2"
+  version "0.65.0"
   license "GPL-3.0"
 
   livecheck do
@@ -68,13 +68,6 @@ class NavidromeBin < Formula
         sha_str = "source_archive"
       end
 
-      # Delete taglib hardcode introduced in 0.53
-      # https://github.com/navidrome/navidrome/pull/3217
-      f = "scanner/metadata/taglib/taglib_wrapper.go"
-      if File.read(f).include?("#cgo darwin LDFLAGS")
-        inreplace f, /^#cgo darwin LDFLAGS.*$/, ""
-      end
-
       ldflags = %W[
         -s -w
         -X github.com/navidrome/navidrome/consts.gitTag=#{version_str}
@@ -87,7 +80,7 @@ class NavidromeBin < Formula
       system "go", "build", "-trimpath",
         "-o", "navidrome",
         "-ldflags", ldflags.join(" "),
-        "-tags", "netgo",
+        "-tags", "netgo,sqlite_fts5",
         "-buildvcs=false"
     end
 
