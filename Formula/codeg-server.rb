@@ -1,7 +1,7 @@
 class CodegServer < Formula
   desc "Collaborative multi-agent AI coding workspace (server daemon and web UI)"
   homepage "https://github.com/spacering-net/codeg"
-  version "0.53.0"
+  version "0.54.0"
   license "Apache-2.0"
 
   os_name = OS.mac? ? "darwin" : "linux"
@@ -51,7 +51,8 @@ class CodegServer < Formula
 
       Node.js runtime & ACP agents:
         codeg-server requires external Node.js (>= 22.0.0) and npm to run
-        npm-based ACP agents (e.g. Claude Code, Codex).
+        npm-based ACP agents (e.g. Claude Code, Codex). Some adapters require
+        newer Node.js versions (e.g. Kimi Code requires >= 24.15.0).
         Agent packages and binaries are isolated deterministically in:
           ~/.codeg/npm-global (via NPM_CONFIG_PREFIX)
 
