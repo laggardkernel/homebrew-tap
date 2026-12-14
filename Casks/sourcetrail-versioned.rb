@@ -13,16 +13,7 @@ cask "sourcetrail-versioned" do
   homepage "https://www.sourcetrail.com/"
 
   livecheck do
-    url "https://github.com/CoatiSoftware/Sourcetrail/releases"
-    # strategy :github_latest
-    strategy :page_match do |page|
-      if MacOS.version <= '10.14' # rubocop: disable all
-        "2021.1.30"
-      else
-        regex(%r{href=.*?tree/v?(\d+(?:\.\d+)*)}i)
-        page.scan(regex).map { |match| match&.first }
-      end
-    end
+    skip "Legacy version"
   end
 
   app "Sourcetrail.app"

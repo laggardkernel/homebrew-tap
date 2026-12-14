@@ -1,0 +1,141 @@
+name: Weekly Version Bump & AI Review
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Monday 13:00 Beijing Time / 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-bump
+  cancel-in-progress: false
+
+jobs:
+  weekly-bump:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: repo
+
+      - name: Link tap & run native brew livecheck
+        id: livecheck
+        working-directory: repo
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          TAP_DIR="$(brew --repository)/Library/Taps/laggardkernel/homebrew-tap"
+          mkdir -p "$(dirname "$TAP_DIR")"
+          rm -rf "$TAP_DIR"
+          ln -s "$GITHUB_WORKSPACE/repo" "$TAP_DIR"
+          brew trust --tap laggardkernel/tap
+
+          brew livecheck --tap=laggardkernel/tap --json --newer-only --quiet > /tmp/livecheck.json || true
+          OUTDATED_COUNT=$(python3 - <<'PY'
+          import json, sys
+          try:
+              with open("/tmp/livecheck.json") as f:
+                  data = json.load(f)
+          except Exception as e:
+              print(f"Failed to parse /tmp/livecheck.json: {e}", file=sys.stderr)
+              sys.exit(1)
+          if not isinstance(data, list):
+              print(f"Unexpected livecheck JSON type: {type(data).__name__}", file=sys.stderr)
+              sys.exit(1)
+          errors = sum(1 for x in data if x.get("status") == "error")
+          if data and errors == len(data):
+              print(f"All {errors} livecheck entries failed with errors", file=sys.stderr)
+              sys.exit(1)
+          print(sum(1 for x in data if (x.get("version") or {}).get("outdated")))
+          PY
+          )
+          echo "outdated_count=$OUTDATED_COUNT" >> "$GITHUB_OUTPUT"
+          echo "Found $OUTDATED_COUNT outdated packages"
+
+      - name: Install & configure OpenCode CLI
+        if: steps.livecheck.outputs.outdated_count != '0'
+        env:
+          AI_CANONICAL: ${{ vars.AI_CANONICAL || 'anthropic' }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://api.deepseek.com/anthropic' }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-flash' }}
+        run: |
+          npm install -g @opencode/cli@2
+          opencode --version
+          mkdir -p "$HOME/.config/opencode"
+          python3 - <<'PY'
+          import json, os
+          model = os.environ["AI_MODEL"]
+          cfg = {
+              "update": "disable",
+              "providers": {
+                  "custom": {
+                      "name": "Custom AI Provider",
+                      "canonical": os.environ["AI_CANONICAL"],
+                      "settings": {
+                          "baseURL": os.environ["AI_BASE_URL"],
+                          "apiKey": "{env:AI_API_KEY}",
+                      },
+                      "models": {
+                          model: {
+                              "name": model,
+                              "modelID": model,
+                              "capabilities": {
+                                  "tools": True,
+                                  "input": ["text"],
+                                  "output": ["text"],
+                              },
+                              "limit": {"context": 1000000, "output": 65536},
+                          }
+                      },
+                  }
+              },
+          }
+          with open(os.path.expanduser("~/.config/opencode/opencode.json"), "w") as f:
+              json.dump(cfg, f, indent=2)
+          PY
+
+      - name: AI Bump, Major/Minor Summary & Build/Patch Audit
+        if: steps.livecheck.outputs.outdated_count != '0'
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-flash' }}
+        run: |
+          opencode --standalone run --auto --archived \
+            --model "custom/${AI_MODEL}" \
+            "$(cat .github/prompts/weekly-bump.md)"
+          [ -s /tmp/pr-body.md ] || git diff --stat > /tmp/pr-body.md
+
+      - name: Open or Update Rolling PR to master
+        id: pr
+        if: steps.livecheck.outputs.outdated_count != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: repo
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: master
+          branch: ci/weekly-version-bump
+          commit-message: "chore: weekly version bump"
+          title: "chore: weekly version bump"
+          body-path: /tmp/pr-body.md
+          add-paths: |
+            Formula
+            Casks
+          delete-branch: true
+
+      - name: Verify PR was created or updated
+        if: steps.livecheck.outputs.outdated_count != '0' && steps.pr.outputs.pull-request-operation == 'none'
+        run: |
+          echo "::error::Found ${{ steps.livecheck.outputs.outdated_count }} outdated packages, but create-pull-request performed no operation (pull-request-operation=none)."
+          exit 1

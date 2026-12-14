@@ -8,6 +8,10 @@ class McaselectorAT115 < Formula
   license "GPL-3.0"
   revision 1
 
+  livecheck do
+    skip "Legacy version (deprecated)"
+  end
+
   # keg_only :versioned_formula
 
   deprecate! date: "2021-05-11", because: :unsupported
