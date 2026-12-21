@@ -2,7 +2,8 @@ name: Weekly Version Bump & AI Review
 
 on:
   schedule:
-    - cron: '0 5 * * 1' # Monday 13:00 Beijing Time / 05:00 UTC
+    # Off :00 — GitHub often delays/drops jobs at the start of the hour.
+    - cron: '17 5 * * 1' # Monday 13:17 Beijing Time / 05:17 UTC
   workflow_dispatch:
 
 permissions:
