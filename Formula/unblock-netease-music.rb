@@ -110,10 +110,6 @@ class UnblockNeteaseMusic < Formula
         #{launchd_service_path}
 
       Current provider order set in service: pyncmd, kuwo
-
-      Since 0.30.0, the bundled root CA (ca.crt) has been replaced.
-      Install the new ca.crt in the system and in the Netease Cloud Music
-      client, and remove the old root CA.
     EOS
   end
 
