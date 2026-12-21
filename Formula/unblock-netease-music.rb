@@ -4,7 +4,7 @@ class UnblockNeteaseMusic < Formula
   # homepage "https://github.com/1715173329/UnblockNeteaseMusic"
   homepage "https://github.com/UnblockNeteaseMusic/server"
   # rubocop: disable all
-  version "0.29.0"
+  version "0.30.0"
   url "https://github.com/UnblockNeteaseMusic/server/archive/refs/tags/v#{version}.tar.gz"
   # rubocop: enable all
   license "MIT"
@@ -110,6 +110,10 @@ class UnblockNeteaseMusic < Formula
         #{launchd_service_path}
 
       Current provider order set in service: pyncmd, kuwo
+
+      Since 0.30.0, the bundled root CA (ca.crt) has been replaced.
+      Install the new ca.crt in the system and in the Netease Cloud Music
+      client, and remove the old root CA.
     EOS
   end
 

@@ -1,5 +1,5 @@
 cask "open-contexts" do
-  version "0.7.0"
+  version "0.9.0"
   sha256 :no_check
 
   url "https://github.com/zshnb/open-contexts/releases/download/v#{version}/OpenContexts-#{version}-universal.dmg"

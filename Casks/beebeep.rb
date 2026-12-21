@@ -1,5 +1,5 @@
 cask "beebeep" do
-  version "5.99.1"
+  version "5.99.3"
   sha256 :no_check
 
   url "https://downloads.sourceforge.net/project/beebeep/MacOSX/TEST/beebeep-#{version}-macos-universal.dmg"

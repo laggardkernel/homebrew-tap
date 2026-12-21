@@ -1,7 +1,7 @@
 cask "remote-buddy-zfdang" do
   arch arm: "arm64", intel: "intel"
 
-  version "26-12-14.1171"
+  version "26-12-21.1201"
   sha256 :no_check
 
   url "https://github.com/zfdang/remote-buddy/releases/download/v#{version}/Remote_Buddy_v#{version}_macOS_#{arch}.pkg"
