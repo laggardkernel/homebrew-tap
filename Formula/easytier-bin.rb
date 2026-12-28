@@ -1,7 +1,7 @@
 class EasytierBin < Formula
   desc "Decentralized P2P mesh VPN"
   homepage "https://github.com/EasyTier/EasyTier"
-  version "2.6.4"
+  version "2.7.2"
   license "LGPL-3.0-only"
 
   os_name = OS.mac? ? "macos" : "linux"

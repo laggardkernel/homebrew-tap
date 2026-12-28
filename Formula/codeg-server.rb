@@ -1,7 +1,7 @@
 class CodegServer < Formula
   desc "Collaborative multi-agent AI coding workspace (server daemon and web UI)"
   homepage "https://github.com/spacering-net/codeg"
-  version "0.56.0"
+  version "0.60.0"
   license "Apache-2.0"
 
   os_name = OS.mac? ? "darwin" : "linux"
@@ -15,7 +15,7 @@ class CodegServer < Formula
   end
 
   def install
-    libexec.install "codeg-server", "codeg-mcp", "codeg-computer-helper", "codeg-cli"
+    libexec.install "codeg-server", "codeg-mcp", "codeg-computer-helper", "codeg-cli", "codeg-speech"
     pkgshare.install "web"
 
     # Codeg doesn't bundle Node.js/npm; it relies on the ambient toolchain (Node >= 22).

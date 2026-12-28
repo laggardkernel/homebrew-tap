@@ -1,8 +1,8 @@
 cask "beebeep" do
-  version "5.99.3"
+  version "6.0.3"
   sha256 :no_check
 
-  url "https://downloads.sourceforge.net/project/beebeep/MacOSX/TEST/beebeep-#{version}-macos-universal.dmg"
+  url "https://downloads.sourceforge.net/project/beebeep/MacOSX/beebeep-#{version}-macos-universal.dmg"
   name "BeeBEEP"
   desc "Secure peer to peer office messenger"
   homepage "https://www.beebeep.net/"
@@ -14,13 +14,13 @@ cask "beebeep" do
   end
 
   auto_updates true
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "BeeBEEP.app"
 
   caveats <<~EOS
-    This is the beta of the rewritten BeeBEEP 6 (5.99.x). It can import data
-    from BeeBEEP 5.x on first launch without modifying the original data.
+    BeeBEEP 6 can import data from BeeBEEP 5.x on first launch without
+    modifying the original data.
   EOS
 
   zap trash: [

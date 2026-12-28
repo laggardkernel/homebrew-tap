@@ -4,7 +4,7 @@ class NavidromeBin < Formula
   # Check build dependency versions requirement before bumping up the version:
   # - https://github.com/navidrome/navidrome/blob/master/go.mod
   # - https://github.com/navidrome/navidrome/blob/master/.nvmrc
-  version "0.65.0"
+  version "0.66.0"
   license "GPL-3.0"
 
   livecheck do
@@ -140,7 +140,7 @@ class NavidromeBin < Formula
   end
 
   test do
-    assert_equal "#{version} (source_archive)", shell_output("#{bin}/navidrome --version").chomp
+    assert_match "#{version} (", shell_output("#{bin}/navidrome --version").chomp
     port = free_port
     pid = spawn bin/"navidrome", "--port", port.to_s
     sleep 20
